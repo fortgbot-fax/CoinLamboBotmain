@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CoinLamboBot API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tokens
+    description: Token management
+  - name: market
+    description: Market data
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +26,208 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /tokens:
+    get:
+      operationId: listTokens
+      tags: [tokens]
+      summary: List tokens created by wallet
+      parameters:
+        - name: walletAddress
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Token"
+    post:
+      operationId: createToken
+      tags: [tokens]
+      summary: Record a newly created token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTokenBody"
+      responses:
+        "201":
+          description: Token recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+  /tokens/{mintAddress}:
+    get:
+      operationId: getToken
+      tags: [tokens]
+      summary: Get token details
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateToken
+      tags: [tokens]
+      summary: Update token metadata
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTokenBody"
+      responses:
+        "200":
+          description: Updated token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Token"
+  /tokens/{mintAddress}/actions:
+    get:
+      operationId: getTokenActions
+      tags: [tokens]
+      summary: Get token action history
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Action history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TokenAction"
+    post:
+      operationId: recordTokenAction
+      tags: [tokens]
+      summary: Record a token action
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTokenActionBody"
+      responses:
+        "201":
+          description: Action recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenAction"
+  /market/{mintAddress}/price:
+    get:
+      operationId: getTokenPrice
+      tags: [market]
+      summary: Get live price data from DexScreener
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Price data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketData"
+  /market/{mintAddress}/holders:
+    get:
+      operationId: getTokenHolders
+      tags: [market]
+      summary: Get holder count from Helius
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Holder data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HolderData"
+  /market/{mintAddress}/transactions:
+    get:
+      operationId: getTokenTransactions
+      tags: [market]
+      summary: Get recent transactions
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Transaction feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+  /market/{mintAddress}/summary:
+    get:
+      operationId: getMarketSummary
+      tags: [market]
+      summary: Get complete market summary
+      parameters:
+        - name: mintAddress
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Market summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketSummary"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +237,237 @@ components:
           type: string
       required:
         - status
-
+    Token:
+      type: object
+      properties:
+        id:
+          type: integer
+        mintAddress:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+        totalSupply:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        launchPlatform:
+          type: string
+        initialLiquidity:
+          type: string
+        creatorWallet:
+          type: string
+        isLive:
+          type: boolean
+        mintRevoked:
+          type: boolean
+        freezeRevoked:
+          type: boolean
+        telegramChatId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - mintAddress
+        - name
+        - symbol
+        - totalSupply
+        - description
+        - launchPlatform
+        - initialLiquidity
+        - creatorWallet
+        - isLive
+        - mintRevoked
+        - freezeRevoked
+        - createdAt
+    CreateTokenBody:
+      type: object
+      properties:
+        mintAddress:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+        totalSupply:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        launchPlatform:
+          type: string
+        initialLiquidity:
+          type: string
+        creatorWallet:
+          type: string
+        telegramChatId:
+          type: ["string", "null"]
+      required:
+        - mintAddress
+        - name
+        - symbol
+        - totalSupply
+        - description
+        - launchPlatform
+        - initialLiquidity
+        - creatorWallet
+    UpdateTokenBody:
+      type: object
+      properties:
+        name:
+          type: string
+        symbol:
+          type: string
+        description:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        isLive:
+          type: boolean
+        mintRevoked:
+          type: boolean
+        freezeRevoked:
+          type: boolean
+    TokenAction:
+      type: object
+      properties:
+        id:
+          type: integer
+        mintAddress:
+          type: string
+        actionType:
+          type: string
+        details:
+          type: string
+        txSignature:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - mintAddress
+        - actionType
+        - details
+        - createdAt
+    CreateTokenActionBody:
+      type: object
+      properties:
+        actionType:
+          type: string
+        details:
+          type: string
+        txSignature:
+          type: ["string", "null"]
+      required:
+        - actionType
+        - details
+    MarketData:
+      type: object
+      properties:
+        priceUsd:
+          type: ["string", "null"]
+        priceNative:
+          type: ["string", "null"]
+        marketCap:
+          type: ["number", "null"]
+        volume24h:
+          type: ["number", "null"]
+        priceChange24h:
+          type: ["number", "null"]
+        liquidity:
+          type: ["number", "null"]
+        dexId:
+          type: ["string", "null"]
+        pairAddress:
+          type: ["string", "null"]
+      required: []
+    HolderData:
+      type: object
+      properties:
+        holdersCount:
+          type: integer
+        topHolders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holder"
+      required:
+        - holdersCount
+        - topHolders
+    Holder:
+      type: object
+      properties:
+        address:
+          type: string
+        balance:
+          type: string
+        percentage:
+          type: number
+      required:
+        - address
+        - balance
+        - percentage
+    Transaction:
+      type: object
+      properties:
+        signature:
+          type: string
+        type:
+          type: string
+        amount:
+          type: string
+        price:
+          type: ["string", "null"]
+        wallet:
+          type: string
+        timestamp:
+          type: integer
+      required:
+        - signature
+        - type
+        - amount
+        - wallet
+        - timestamp
+    MarketSummary:
+      type: object
+      properties:
+        price:
+          $ref: "#/components/schemas/MarketData"
+        holders:
+          $ref: "#/components/schemas/HolderData"
+        recentTransactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        multipliers:
+          $ref: "#/components/schemas/Multipliers"
+      required:
+        - price
+        - holders
+        - recentTransactions
+        - multipliers
+    Multipliers:
+      type: object
+      properties:
+        initialPrice:
+          type: ["string", "null"]
+        currentPrice:
+          type: ["string", "null"]
+        multiplier:
+          type: ["number", "null"]
+        reached2x:
+          type: boolean
+        reached5x:
+          type: boolean
+        reached10x:
+          type: boolean
+      required:
+        - reached2x
+        - reached5x
+        - reached10x
