@@ -19,9 +19,10 @@ export default function Connect() {
 
   useEffect(() => {
     if (connected && publicKey) {
-      connection.getBalance(publicKey).then((lamports) => {
-        setBalance(lamports / 1e9);
-      });
+      connection
+        .getBalance(publicKey)
+        .then((lamports) => setBalance(lamports / 1e9))
+        .catch(() => setBalance(null));
     } else {
       setBalance(null);
     }

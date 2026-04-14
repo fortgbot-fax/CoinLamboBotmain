@@ -59,9 +59,10 @@ export default function Create() {
     }
     
     if (publicKey) {
-      connection.getBalance(publicKey).then((lamports) => {
-        setBalance(lamports / 1e9);
-      });
+      connection
+        .getBalance(publicKey)
+        .then((lamports) => setBalance(lamports / 1e9))
+        .catch(() => setBalance(null));
     }
   }, [connected, publicKey, connection, setLocation]);
 
