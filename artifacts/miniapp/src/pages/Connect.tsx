@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useWallet, useConnection } from "@solana/wallet-adapter-react";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Wallet, AlertCircle, ArrowRight, Activity } from "lucide-react";
 import { useAppContext } from "@/lib/app-context";
+import { WalletButton } from "@/components/WalletButton";
 import { useListTokens, getListTokensQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -66,7 +66,7 @@ export default function Connect() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex justify-center py-2">
-            <WalletMultiButton className="!bg-primary hover:!bg-primary/90 !rounded-md !transition-colors !h-12 !px-8 !font-semibold" />
+            <WalletButton className="h-12 px-8" />
           </div>
 
           {!connected && (
